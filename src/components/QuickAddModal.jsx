@@ -387,43 +387,38 @@ export const QuickAddModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 dark:bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
         
-        {/* Modal Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/90">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold">
-              <Sparkles className="w-5 h-5" />
+        {/* Modal Header (Compact, subtitle only) */}
+        <div className="px-3.5 py-2 sm:px-4 sm:py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/90">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <Sparkles className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">
-                {recordToEdit ? (t.editRecord || "Editare Înregistrare") : t.addRecord}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {recordToEdit 
-                  ? (t.editRecordSubtitle || "Corectează kilometrajul, suma, lucrările sau piesele")
-                  : (t.addRecordSubtitle || "Înregistrează rapid alimentări, revizii sau reparații")}
-              </p>
-            </div>
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 leading-snug">
+              {recordToEdit 
+                ? (t.editRecordSubtitle || "Corectează kilometrajul, suma, lucrările sau piesele")
+                : (t.addRecordSubtitle || "Înregistrează rapid alimentări, revizii sau reparații")}
+            </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <form onSubmit={handleSubmit} className="px-3.5 py-2.5 sm:px-4 sm:py-3 overflow-y-auto space-y-2.5">
           
           {/* 1. Select Vehicle */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               {t.selectVehicle} *
             </label>
             <select
               value={vehicleId}
               onChange={(e) => handleVehicleChange(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500 transition-colors"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500 transition-colors"
               required
             >
               {vehicles.map(v => (
@@ -436,10 +431,10 @@ export const QuickAddModal = ({
 
           {/* 2. Category Selector Buttons (Single scrollable row, Fuel first & selected by default) */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               {t.selectCategory}
             </label>
-            <div className="flex items-stretch gap-2 overflow-x-auto pb-1.5 -mx-1 px-1 snap-x">
+            <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
               {categories.map((cat) => {
                 const Icon = cat.icon;
                 const isSelected = category === cat.id;
@@ -448,13 +443,13 @@ export const QuickAddModal = ({
                     key={cat.id}
                     type="button"
                     onClick={() => setCategory(cat.id)}
-                    className={`shrink-0 snap-start px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer ${
+                    className={`shrink-0 snap-start px-2.5 py-1.5 rounded-xl border text-left flex items-center gap-1.5 transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 ring-2 ring-emerald-500/20 text-slate-950 dark:text-white shadow-sm'
                         : `bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 ${cat.color}`
                     }`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-emerald-600 dark:text-emerald-400' : ''}`} />
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-emerald-600 dark:text-emerald-400' : ''}`} />
                     <span className="text-xs font-bold whitespace-nowrap">{cat.label}</span>
                   </button>
                 );
@@ -463,7 +458,7 @@ export const QuickAddModal = ({
           </div>
 
           {/* 3. Essential Numbers: Left (Amount + Current Km), Right (Date + Time) */}
-          <div className="grid grid-cols-2 gap-2.5 bg-slate-50 dark:bg-slate-950/60 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800/80">
+          <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-slate-950/60 p-2.5 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-800/80">
             {/* Row 1 Left: Amount */}
             <div className="min-w-0">
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1 truncate">
@@ -476,7 +471,7 @@ export const QuickAddModal = ({
                   value={amount}
                   onChange={(e) => handleAmountChange(e.target.value)}
                   placeholder="0.00"
-                  className="w-full h-10 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl pl-2.5 pr-11 py-2 text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 outline-none focus:border-emerald-500"
+                  className="w-full h-9 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl pl-2.5 pr-11 py-1.5 text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 outline-none focus:border-emerald-500"
                   required
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 pointer-events-none">RON</span>
@@ -492,7 +487,7 @@ export const QuickAddModal = ({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full h-10 min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                className="w-full h-9 min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
                 required
               />
             </div>
@@ -507,7 +502,7 @@ export const QuickAddModal = ({
                 value={km}
                 onChange={(e) => setKm(e.target.value)}
                 placeholder={lastRecordedKm ? String(lastRecordedKm) : "ex: 125000"}
-                className="w-full h-10 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-2 text-sm font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-emerald-500"
+                className="w-full h-9 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-sm font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -521,14 +516,14 @@ export const QuickAddModal = ({
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full h-10 min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                className="w-full h-9 min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
               />
             </div>
           </div>
 
           {/* 4. DYNAMIC SECTION */}
           {category === 'fuel' && (
-            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40 rounded-2xl p-3.5 space-y-3">
+            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40 rounded-2xl p-2.5 sm:p-3 space-y-2">
               <div className="text-xs font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
                 <Fuel className="w-4 h-4 shrink-0" />
                 <span>Detalii Alimentare / Carburant</span>
@@ -540,7 +535,7 @@ export const QuickAddModal = ({
                   <button
                     type="button"
                     onClick={() => setFuelSubType('gpl')}
-                    className={`py-2 px-2 rounded-xl border text-xs font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                    className={`py-1.5 px-2 rounded-xl border text-xs font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
                       fuelSubType === 'gpl'
                         ? 'bg-emerald-500 text-slate-950 border-emerald-500 shadow-sm shadow-emerald-500/25'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-400'
@@ -551,7 +546,7 @@ export const QuickAddModal = ({
                   <button
                     type="button"
                     onClick={() => setFuelSubType('petrol')}
-                    className={`py-2 px-2 rounded-xl border text-xs font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                    className={`py-1.5 px-2 rounded-xl border text-xs font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
                       fuelSubType === 'petrol'
                         ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-sm shadow-amber-500/25'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-400'
@@ -562,7 +557,7 @@ export const QuickAddModal = ({
                   <button
                     type="button"
                     onClick={() => setFuelSubType('diesel')}
-                    className={`py-2 px-2 rounded-xl border text-xs font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                    className={`py-1.5 px-2 rounded-xl border text-xs font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
                       fuelSubType === 'diesel'
                         ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/25'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-400'
