@@ -529,19 +529,9 @@ export const QuickAddModal = ({
           {/* 4. DYNAMIC SECTION */}
           {category === 'fuel' && (
             <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40 rounded-2xl p-3.5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
-                  <Fuel className="w-4 h-4" />
-                  <span>{t.fuelingDetailsAndCalc || `${t.fuelDetails} & Calcul Automat Consum`}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsReceiptScanOpen(true)}
-                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                >
-                  <ScanLine className="w-3.5 h-3.5" />
-                  <span>{t.scanReceipt || "Scanează Bon"}</span>
-                </button>
+              <div className="text-xs font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
+                <Fuel className="w-4 h-4 shrink-0" />
+                <span>{t.fuelDetails || "Detalii Alimentare"}</span>
               </div>
 
               {/* Selector Tip Carburant Alimentat */}
@@ -623,6 +613,14 @@ export const QuickAddModal = ({
                   {t.fullTank}
                 </label>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsReceiptScanOpen(true)}
+                className="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+              >
+                <ScanLine className="w-4 h-4 shrink-0" />
+                <span>{t.scanReceipt || "Scanează Bon"}</span>
+              </button>
             </div>
           )}
 
