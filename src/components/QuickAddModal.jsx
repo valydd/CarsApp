@@ -27,6 +27,7 @@ export const QuickAddModal = ({
   onClose,
   vehicles,
   selectedVehicleId,
+  defaultVehicleId,
   onSaveRecord,
   recordToEdit = null,
   defaultCategory = 'fuel',
@@ -35,8 +36,10 @@ export const QuickAddModal = ({
 }) => {
   const t = translations[lang] || translations.ro;
 
+  const effectiveDefaultVehicleId = selectedVehicleId || defaultVehicleId || (vehicles[0]?.id || '');
+
   // Selected vehicle & category
-  const [vehicleId, setVehicleId] = useState(selectedVehicleId || (vehicles[0]?.id || ''));
+  const [vehicleId, setVehicleId] = useState(effectiveDefaultVehicleId);
   const [category, setCategory] = useState(defaultCategory || 'fuel');
   
   // Common fields
@@ -159,13 +162,13 @@ export const QuickAddModal = ({
         setFineDeadline(d.deadline50 || '');
         setFinePaid(d.isPaid ?? false);
       }
-    } else if (selectedVehicleId) {
-      if (defaultCategory) setCategory(defaultCategory);
-      setVehicleId(selectedVehicleId);
-      const curVeh = vehicles.find(v => v.id === selectedVehicleId);
-      if (curVeh?.currentKm) {
-        setKm(curVeh.currentKm.toString());
-      }
+    } else {
+      const targetVehId = effectiveDefaultVehicleId;
+      setCategory(defaultCategory || 'fuel');
+      setVehicleId(targetVehId);
+      const curVeh = vehicles.find(v => v.id === targetVehId) || vehicles[0];
+      // Leave km empty so user can type directly without deleting; last recorded km is shown as placeholder
+      setKm('');
       if (curVeh?.fuelType === 'gpl') {
         setFuelSubType('gpl');
       } else if (curVeh?.fuelType === 'diesel') {
@@ -188,38 +191,20 @@ export const QuickAddModal = ({
       setPolicyOrStation('');
       setTireBrand('');
       setTireDot('');
-      setPolicyOrStation('');
-    } else if (vehicles[0]) {
-      if (defaultCategory) setCategory(defaultCategory);
-      setVehicleId(vehicles[0].id);
-      if (vehicles[0].currentKm) {
-        setKm(vehicles[0].currentKm.toString());
-      }
-      setDate(new Date().toISOString().slice(0, 10));
-      setTime(getCurrentTimeStr());
-      setAmount('');
-      setNotes('');
-      setTitle('');
-      setLiters('');
-      setPricePerLiter('');
-      setPartsCost('');
-      setLaborCost('');
-      setPartsReplaced('');
-      setRepairWorkshop('');
-      setExpiryDate('');
-      setPolicyOrStation('');
     }
 
     if (initialScannedData) {
       handleApplyReceiptData(initialScannedData);
     }
-  }, [isOpen, recordToEdit, selectedVehicleId, vehicles, defaultCategory, initialScannedData]);
+  }, [isOpen, recordToEdit, effectiveDefaultVehicleId, vehicles, defaultCategory, initialScannedData]);
+
+  const currentVehicle = vehicles.find(v => v.id === vehicleId) || vehicles[0];
+  const lastRecordedKm = currentVehicle?.currentKm || '';
 
   const handleVehicleChange = (vId) => {
     setVehicleId(vId);
     const v = vehicles.find(item => item.id === vId);
     if (v) {
-      if (v.currentKm) setKm(v.currentKm.toString());
       if (v.oilType) setOilType(v.oilType);
       if (v.oilBrand) setOilBrand(v.oilBrand);
       if (v.currentKm) setNextServiceKm((v.currentKm + 15000).toString());
@@ -233,19 +218,39 @@ export const QuickAddModal = ({
     }
   };
 
+  const handleAmountChange = (val) => {
+    setAmount(val);
+    if (category === 'fuel') {
+      const a = parseFloat(val);
+      const p = parseFloat(pricePerLiter);
+      if (a > 0 && p > 0) {
+        setLiters((a / p).toFixed(2));
+      } else if (!val && p > 0) {
+        setLiters('');
+      }
+    }
+  };
+
   const handleLitersChange = (val) => {
     setLiters(val);
-    if (val && pricePerLiter) {
-      const tot = (parseFloat(val) * parseFloat(pricePerLiter)).toFixed(2);
+    const l = parseFloat(val);
+    const p = parseFloat(pricePerLiter);
+    if (l > 0 && p > 0) {
+      const tot = (l * p).toFixed(2);
       setAmount(tot);
     }
   };
 
   const handlePricePerLiterChange = (val) => {
     setPricePerLiter(val);
-    if (val && liters) {
-      const tot = (parseFloat(liters) * parseFloat(val)).toFixed(2);
-      setAmount(tot);
+    const p = parseFloat(val);
+    const a = parseFloat(amount);
+    if (p > 0 && a > 0) {
+      setLiters((a / p).toFixed(2));
+    } else if (!val && a > 0) {
+      setLiters('');
+    } else if (p > 0 && parseFloat(liters) > 0 && !amount) {
+      setAmount((parseFloat(liters) * p).toFixed(2));
     }
   };
 
@@ -322,13 +327,15 @@ export const QuickAddModal = ({
       };
     }
 
+    const resolvedKm = km !== '' ? (parseInt(km) || 0) : (parseInt(lastRecordedKm) || 0);
+
     const finalRecord = {
       id: recordToEdit ? recordToEdit.id : `rec-${Date.now()}`,
       vehicleId,
       category,
       date,
       time: time || getCurrentTimeStr(),
-      km: parseInt(km) || 0,
+      km: resolvedKm,
       amount: parseFloat(amount),
       currency: "RON",
       title: defaultTitle,
@@ -337,7 +344,7 @@ export const QuickAddModal = ({
     };
 
     onSaveRecord(finalRecord, {
-      updatedKm: parseInt(km) || null,
+      updatedKm: km !== '' ? (parseInt(km) || null) : null,
       nextServiceKm: category === 'service' && nextServiceKm ? parseInt(nextServiceKm) : null,
       nextServiceDate: category === 'service' && nextServiceDate ? nextServiceDate : null,
       oilType: category === 'service' && oilType ? oilType : null,
@@ -427,12 +434,12 @@ export const QuickAddModal = ({
             </select>
           </div>
 
-          {/* 2. Category Selector Buttons */}
+          {/* 2. Category Selector Buttons (Single scrollable row, Fuel first & selected by default) */}
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
               {t.selectCategory}
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="flex items-stretch gap-2 overflow-x-auto pb-1.5 -mx-1 px-1 snap-x">
               {categories.map((cat) => {
                 const Icon = cat.icon;
                 const isSelected = category === cat.id;
@@ -441,24 +448,24 @@ export const QuickAddModal = ({
                     key={cat.id}
                     type="button"
                     onClick={() => setCategory(cat.id)}
-                    className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all ${
+                    className={`shrink-0 snap-start px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 ring-2 ring-emerald-500/20 text-slate-950 dark:text-white shadow-sm'
                         : `bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 ${cat.color}`
                     }`}
                   >
-                    <Icon className={`w-4 h-4 mb-1.5 ${isSelected ? 'text-emerald-600 dark:text-emerald-400' : ''}`} />
-                    <span className="text-[11px] font-bold leading-tight line-clamp-1">{cat.label}</span>
+                    <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-emerald-600 dark:text-emerald-400' : ''}`} />
+                    <span className="text-xs font-bold whitespace-nowrap">{cat.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 3. Essential Numbers (Amount, Date, Ora, Km) */}
-          <div className="grid grid-cols-12 gap-2.5 bg-slate-50 dark:bg-slate-950/60 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800/80">
-            {/* Amount */}
-            <div className="col-span-12 sm:col-span-3">
+          {/* 3. Essential Numbers: Left (Amount + Current Km), Right (Date + Time) */}
+          <div className="grid grid-cols-2 gap-2.5 bg-slate-50 dark:bg-slate-950/60 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800/80">
+            {/* Row 1 Left: Amount */}
+            <div className="min-w-0">
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1 truncate">
                 {t.totalAmount} (RON) *
               </label>
@@ -467,17 +474,17 @@ export const QuickAddModal = ({
                   type="number"
                   step="0.01"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => handleAmountChange(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-base font-black text-emerald-600 dark:text-emerald-400 outline-none focus:border-emerald-500"
+                  className="w-full h-10 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl pl-2.5 pr-11 py-2 text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 outline-none focus:border-emerald-500"
                   required
                 />
-                <span className="absolute right-3 top-2.5 text-xs font-bold text-slate-400">RON</span>
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 pointer-events-none">RON</span>
               </div>
             </div>
 
-            {/* Date (Echilibrat optim) */}
-            <div className="col-span-7 sm:col-span-4">
+            {/* Row 1 Right: Date */}
+            <div className="min-w-0">
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1 truncate">
                 {t.date}
               </label>
@@ -485,13 +492,27 @@ export const QuickAddModal = ({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                className="w-full h-10 min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
                 required
               />
             </div>
 
-            {/* Time / Ora (Echilibrat optim) */}
-            <div className="col-span-5 sm:col-span-2">
+            {/* Row 2 Left: Current Km (shows last recorded km as placeholder so user can type directly without deleting) */}
+            <div className="min-w-0">
+              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1 truncate">
+                {t.currentKm}
+              </label>
+              <input
+                type="number"
+                value={km}
+                onChange={(e) => setKm(e.target.value)}
+                placeholder={lastRecordedKm ? String(lastRecordedKm) : "ex: 125000"}
+                className="w-full h-10 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-2 text-sm font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            {/* Row 2 Right: Time / Ora */}
+            <div className="min-w-0">
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1 truncate flex items-center gap-1">
                 <Clock className="w-3 h-3 text-blue-500 shrink-0" />
                 <span>{t.time || "Ora"}</span>
@@ -500,21 +521,7 @@ export const QuickAddModal = ({
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            {/* Km */}
-            <div className="col-span-12 sm:col-span-3">
-              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1 truncate">
-                {t.currentKm}
-              </label>
-              <input
-                type="number"
-                value={km}
-                onChange={(e) => setKm(e.target.value)}
-                placeholder="ex: 125000"
-                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                className="w-full h-10 min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -580,25 +587,27 @@ export const QuickAddModal = ({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">{t.liters}</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={liters}
-                    onChange={(e) => handleLitersChange(e.target.value)}
-                    placeholder="ex: 50.0"
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">{t.pricePerLiter}</label>
+                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t.pricePerLiter}</label>
                   <input
                     type="number"
                     step="0.01"
                     value={pricePerLiter}
                     onChange={(e) => handlePricePerLiterChange(e.target.value)}
                     placeholder="ex: 7.65"
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white outline-none focus:border-blue-500"
+                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    {t.liters} <span className="text-[10px] font-normal text-blue-500">(auto)</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={liters}
+                    onChange={(e) => handleLitersChange(e.target.value)}
+                    placeholder="Auto"
+                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
