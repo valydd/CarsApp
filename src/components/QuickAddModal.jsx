@@ -531,14 +531,11 @@ export const QuickAddModal = ({
             <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40 rounded-2xl p-3.5 space-y-3">
               <div className="text-xs font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
                 <Fuel className="w-4 h-4 shrink-0" />
-                <span>{t.fuelDetails || "Detalii Alimentare"}</span>
+                <span>Detalii Alimentare / Carburant</span>
               </div>
 
               {/* Selector Tip Carburant Alimentat */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1.5">
-                  {t.fuelPumpType || "Carburant Alimentat la Pompă"}
-                </label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
